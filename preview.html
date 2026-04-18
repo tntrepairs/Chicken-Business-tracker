@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIKOKO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { font-family: 'DM Sans', sans-serif; background-color: #f5ede0; min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, #3d1f0a, #7a3b10);
+      color: white; padding: 22px 24px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    header h1 { font-family: 'Playfair Display', serif; font-size: 28px; letter-spacing: 2px; }
+    header p  { font-size: 12px; opacity: 0.75; margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+    nav { display: flex; background-color: #5c2e0a; overflow-x: auto; }
+    nav button {
+      flex: 1; min-width: 80px; padding: 14px 8px; border: none; background: none;
+      color: rgba(255,255,255,0.75); font-family: 'DM Sans', sans-serif; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+      border-bottom: 3px solid transparent; letter-spacing: 0.5px; white-space: nowrap;
+    }
+    nav button:hover  { background-color: rgba(255,255,255,0.08); color: white; }
+    nav button.active { background-color: rgba(255,255,255,0.1); color: white; border-bottom: 3px solid #e07b39; }
+
+    main { max-width: 860px; margin: 30px auto; padding: 0 20px 60px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif; font-size: 22px; color: #3d1f0a;
+      margin-bottom: 24px; padding-bottom: 10px; border-bottom: 2px solid #e07b39;
+    }
+
+    .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 24px; }
+    .card h3 { font-size: 14px; font-weight: 600; color: #7a3b10; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 12px; font-weight: 600; color: #5c2e0a; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    input, select {
+      padding: 10px 14px; border: 1.5px solid #e2d0bc; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: #2d1505;
+      background: #fdf8f3; transition: border-color 0.2s; outline: none;
+    }
+    input:focus, select:focus { border-color: #e07b39; background: white; }
+
+    .payment-toggle { display: flex; gap: 10px; grid-column: 1 / -1; }
+    .toggle-btn {
+      flex: 1; padding: 10px; border: 2px solid #e2d0bc; border-radius: 8px;
+      background: #fdf8f3; color: #5c2e0a; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .toggle-btn.selected-cash   { border-color: #2e7d4f; background: #e8f5ee; color: #2e7d4f; }
+    .toggle-btn.selected-credit { border-color: #c0392b; background: #fdecea; color: #c0392b; }
+
+    #creditFields         { display: none; grid-column: 1 / -1; }
+    #creditFields.visible { display: contents; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7a3b10, #e07b39); color: white; border: none;
+      padding: 12px 28px; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s; margin-top: 8px;
+    }
+    .btn-primary:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-paid {
+      background: #2e7d4f; color: white; border: none; padding: 6px 14px;
+      border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-paid:hover { opacity: 0.85; }
+
+    #toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #3d1f0a; color: white; padding: 14px 28px; border-radius: 50px;
+      font-size: 14px; font-weight: 500; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease; z-index: 999; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .records-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .records-table th { background: #f5ede0; color: #5c2e0a; text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+    .records-table td { padding: 11px 12px; border-bottom: 1px solid #f0e6d8; color: #2d1505; }
+    .records-table tr:last-child td { border-bottom: none; }
+    .records-table tr:hover td { background: #fdf8f3; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-cash   { background: #e8f5ee; color: #2e7d4f; }
+    .badge-credit { background: #fdecea; color: #c0392b; }
+    .badge-paid   { background: #eaf0fb; color: #2471a3; }
+    .badge-flock  { background: #fff3cd; color: #856404; }
+    .badge-death  { background: #fdecea; color: #c0392b; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: #a07050; font-size: 14px; }
+    .empty-state span { display: block; font-size: 36px; margin-bottom: 10px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: white; border-radius: 12px; padding: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-left: 4px solid #e07b39;
+    }
+    .stat-card.green  { border-left-color: #2e7d4f; }
+    .stat-card.red    { border-left-color: #c0392b; }
+    .stat-card.blue   { border-left-color: #2471a3; }
+    .stat-card.orange { border-left-color: #e07b39; }
+
+    .stat-label { font-size: 11px; font-weight: 600; color: #a07050; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; color: #3d1f0a; }
+    .stat-sub   { font-size: 12px; color: #a07050; margin-top: 4px; }
+
+    .profit-positive { color: #2e7d4f; }
+    .profit-negative { color: #c0392b; }
+
+    .btn-delete { background: none; border: none; color: #c0392b; cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 4px; transition: background 0.2s; }
+    .btn-delete:hover { background: #fdecea; }
+
+    .sale-items-box { display: flex; flex-direction: column; gap: 12px; }
+    .sale-item-row {
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end;
+      background: #fdf8f3; border: 1px solid #ecdcc8; border-radius: 10px; padding: 12px;
+    }
+    .sale-item-row .form-group { gap: 5px; }
+    .sale-item-total { font-size: 12px; color: #7a3b10; font-weight: 600; margin-top: 4px; }
+    .sale-summary-line { line-height: 1.5; }
+    .sale-summary-line strong { color: #5c2e0a; }
+
+
+    .header-meta { margin-top: 10px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+      border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; font-weight: 600;
+    }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #f1c40f; }
+    .sync-pill.online .sync-dot { background: #2ecc71; }
+    .sync-pill.offline .sync-dot { background: #e74c3c; }
+    .sync-pill.syncing .sync-dot { background: #f1c40f; }
+    .toolbar-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .btn-secondary {
+      background: #fdf8f3; color: #5c2e0a; border: 1.5px solid #e2d0bc;
+      padding: 10px 16px; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: white; border-color: #e07b39; }
+    .small-note { font-size: 12px; color: #8b5e3c; margin-top: 10px; line-height: 1.5; }
+
+    @media (max-width: 600px) {
+      .form-grid  { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      nav button  { font-size: 11px; padding: 12px 4px; }
+      header h1   { font-size: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🐔 DIKOKO</h1>
+    <p>Chicken Business Tracker</p>
+    <div class="header-meta">
+      <div id="syncStatus" class="sync-pill syncing"><span class="sync-dot"></span><span>Connecting storage…</span></div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showSection('flocks', this)">🐣 Flocks</button>
+    <button onclick="showSection('sales', this)">💰 Sales</button>
+    <button onclick="showSection('credit', this)">📋 Credit</button>
+    <button onclick="showSection('expenses', this)">📦 Expenses</button>
+    <button onclick="showSection('mortality', this)">☠️ Deaths</button>
+    <button onclick="showSection('dashboard', this)">📊 Dashboard</button>
+  </nav>
+
+  <main>
+
+    <!-- FLOCKS -->
+    <div id="flocks" class="section active">
+      <h2 class="section-title">🐣 Flock Management</h2>
+      <div class="card">
+        <h3>Record New Batch</h3>
+        <form id="flockForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date Arrived</label>
+              <input type="date" id="flockDate">
+            </div>
+            <div class="form-group">
+              <label>Number of Chicks</label>
+              <input type="number" id="flockCount" placeholder="e.g. 200" min="1">
+            </div>
+            <div class="form-group">
+              <label>Supplier Name</label>
+              <input type="text" id="flockSupplier" placeholder="e.g. Bokamoso Farm">
+            </div>
+            <div class="form-group">
+              <label>Cost of Batch (BWP)</label>
+              <input type="number" id="flockCost" placeholder="e.g. 2000" min="0">
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="saveFlock()">Save Flock</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Flock Records</h3>
+        <div id="flockList"></div>
+      </div>
+    </div>
+
+    <!-- SALES -->
+    <div id="sales" class="section">
+      <h2 class="section-title">💰 Sales</h2>
+      <div class="card">
+        <h3>Record a Sale</h3>
+        <form id="salesForm">
+          <div class="form-grid">
+
+            <div class="payment-toggle">
+              <button type="button" class="toggle-btn selected-cash" id="btnCash" onclick="setPaymentType('cash')">✅ Cash</button>
+              <button type="button" class="toggle-btn" id="btnCredit" onclick="setPaymentType('credit')">📋 Credit</button>
+            </div>
+
+            <div class="form-group">
+              <label>Date of Sale</label>
+              <input type="date" id="saleDate">
+            </div>
+            <div class="form-group">
+              <label>Flock Batch</label>
+              <select id="saleFlock"></select>
+            </div>
+            <div class="form-group">
+              <label>Buyer Name</label>
+              <input type="text" id="saleBuyer" placeholder="e.g. Motsei">
+            </div>
+
+            <div id="creditFields">
+              <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" id="saleDueDate">
+              </div>
+              <div class="form-group">
+                <label>Buyer Phone (optional)</label>
+                <input type="text" id="saleBuyerPhone" placeholder="e.g. 71234567">
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Items in This Order</label>
+              <div id="saleItemsContainer"></div>
+              <button type="button" class="btn-primary" style="margin-top:12px" onclick="addSaleItemRow()">+ Add Another Item</button>
+            </div>
+
+          </div>
+          <button type="button" class="btn-primary" onclick="saveSale()">Save Sale</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>All Sales</h3>
+        <div id="salesList"></div>
+      </div>
+    </div>
+
+    <!-- CREDIT -->
+    <div id="credit" class="section">
+      <h2 class="section-title">📋 Credit Sales</h2>
+      <div class="card">
+        <h3>Outstanding Credit</h3>
+        <div id="creditOutstanding"></div>
+      </div>
+      <div class="card">
+        <h3>Paid Credit</h3>
+        <div id="creditPaid"></div>
+      </div>
+    </div>
+
+    <!-- EXPENSES -->
+    <div id="expenses" class="section">
+      <h2 class="section-title">📦 Expenses</h2>
+      <div class="card">
+        <h3>Record an Expense</h3>
+        <form id="expensesForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="expenseDate">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="expenseCategory">
+                <option value="">Select category</option>
+                <option value="Feed">🌾 Feed</option>
+                <option value="Transport">🚛 Transport</option>
+                <option value="Equipment">🔧 Equipment</option>
+                <option value="Medication / Vet">💊 Medication / Vet</option>
+                <option value="Other">📌 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Amount (BWP)</label>
+              <input type="number" id="expenseAmount" placeholder="e.g. 500" min="0">
+            </div>
+            <div class="form-group">
+              <label>Description (optional)</label>
+              <input type="text" id="expenseDesc" placeholder="e.g. 2 bags of feed">
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="saveExpense()">Save Expense</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>All Expense Records</h3>
+        <div id="expenseList"></div>
+      </div>
+    </div>
+
+
+    <!-- MORTALITY -->
+    <div id="mortality" class="section">
+      <h2 class="section-title">☠️ Chicken Death Tracker</h2>
+      <div class="card">
+        <h3>Record Chicken Death</h3>
+        <form id="deathForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="deathDate">
+            </div>
+            <div class="form-group">
+              <label>Flock Batch</label>
+              <select id="deathFlock"></select>
+            </div>
+            <div class="form-group">
+              <label>Number Dead</label>
+              <input type="number" id="deathCount" placeholder="e.g. 3" min="1">
+            </div>
+            <div class="form-group">
+              <label>Loss Amount (BWP)</label>
+              <input type="text" id="deathLoss" placeholder="Auto-calculated" readonly>
+            </div>
+            <div class="form-group full">
+              <label>Notes (optional)</label>
+              <input type="text" id="deathNotes" placeholder="e.g. Sudden illness / heat stress">
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="saveDeath()">Save Death Record</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Death Records</h3>
+        <div id="deathList"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section">
+      <h2 class="section-title">📊 Dashboard</h2>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="downloadBackup()">⬇️ Download Backup</button>
+        <button type="button" class="btn-secondary" onclick="triggerRestore()">⬆️ Restore Backup</button>
+        <input type="file" id="restoreFile" accept="application/json" style="display:none" onchange="restoreBackup(event)">
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="statRevenue">BWP 0</div>
+          <div class="stat-sub" id="statSalesCount">0 sales recorded</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" id="statExpenses">BWP 0</div>
+          <div class="stat-sub" id="statExpensesCount">Including flock costs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Net Profit / Loss</div>
+          <div class="stat-value" id="statProfit">BWP 0</div>
+          <div class="stat-sub" id="statProfitNote">Revenue minus expenses</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Total Chicks Purchased</div>
+          <div class="stat-value" id="statChicks">0</div>
+          <div class="stat-sub" id="statFlocksCount">0 batches recorded</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Death Toll</div>
+          <div class="stat-value" id="statDeaths">0</div>
+          <div class="stat-sub" id="statDeathLoss">Loss: BWP 0.00</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Outstanding Credit</div>
+          <div class="stat-value" id="statCredit">BWP 0</div>
+          <div class="stat-sub" id="statCreditCount">0 unpaid credit sales</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Credit Collected</div>
+          <div class="stat-value" id="statCreditPaid">BWP 0</div>
+          <div class="stat-sub" id="statCreditPaidCount">0 paid credit sales</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sales by Product</h3>
+        <div id="productBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <h3>Expenses by Category</h3>
+        <div id="expenseBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Sales</h3>
+        <div id="recentSales"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const API_URL = '/.netlify/functions/data';
+    const DEFAULT_STATE = { flocks: [], sales: [], expenses: [], deaths: [], meta: { updatedAt: null } };
+    let paymentType = 'cash';
+    let appState = structuredClone(DEFAULT_STATE);
+    let saveTimer = null;
+    let saveInFlight = false;
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function normaliseState(raw = {}) {
+      return {
+        flocks: Array.isArray(raw.flocks) ? raw.flocks : [],
+        sales: Array.isArray(raw.sales) ? raw.sales : [],
+        expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
+        deaths: Array.isArray(raw.deaths) ? raw.deaths : [],
+        meta: raw.meta && typeof raw.meta === 'object' ? raw.meta : { updatedAt: null }
+      };
+    }
+
+    function setSyncStatus(mode, text) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.className = 'sync-pill ' + mode;
+      el.innerHTML = `<span class="sync-dot"></span><span>${text}</span>`;
+    }
+
+    async function loadRemoteState() {
+      setSyncStatus('syncing', 'Loading saved data…');
+      const res = await fetch(API_URL, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Failed to load data');
+      const payload = await res.json();
+      appState = normaliseState(payload.data || DEFAULT_STATE);
+      setSyncStatus('online', 'Saved to Netlify storage');
+    }
+
+    async function persistStateNow() {
+      if (saveInFlight) return;
+      saveInFlight = true;
+      setSyncStatus('syncing', 'Saving…');
+      try {
+        appState.meta.updatedAt = new Date().toISOString();
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
+        });
+        if (!res.ok) throw new Error('Failed to save');
+        setSyncStatus('online', 'Saved to Netlify storage');
+      } catch (error) {
+        console.error(error);
+        setSyncStatus('offline', 'Save failed — check Netlify setup');
+        showToast('⚠️ Could not save to Netlify storage');
+      } finally {
+        saveInFlight = false;
+      }
+    }
+
+    function queueSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { persistStateNow(); }, 350);
+    }
+
+    function makeBatchId(number) {
+      return 'FLK-' + String(number).padStart(3, '0');
+    }
+
+    function migrateData() {
+      const flocks = getData('flocks');
+      let flocksChanged = false;
+      flocks.forEach((f, i) => {
+        if (!f.id) { f.id = makeBatchId(i + 1); flocksChanged = true; }
+        if (!f.status) { f.status = 'Active'; flocksChanged = true; }
+      });
+      if (flocksChanged) saveData('flocks', flocks);
+
+      const deaths = getData('deaths');
+      let deathsChanged = false;
+      deaths.forEach(d => {
+        if (!d.flockId) {
+          const flock = flocks[Number(d.flockIndex)];
+          if (flock) {
+            d.flockId = flock.id;
+            deathsChanged = true;
+          }
+        }
+      });
+      if (deathsChanged) saveData('deaths', deaths);
+
+      const sales = getData('sales');
+      let salesChanged = false;
+      sales.forEach(s => {
+        if (typeof s.items === 'undefined') {
+          s.items = [{ product: s.product, count: Number(s.count || 0), price: Number(s.price || 0), total: Number(s.total || (Number(s.count || 0) * Number(s.price || 0))) }];
+          salesChanged = true;
+        }
+      });
+      if (salesChanged) saveData('sales', sales);
+    }
+
+    function showSection(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'dashboard') updateDashboard();
+      if (name === 'credit') renderCredit();
+      if (name === 'expenses') renderExpenses();
+      if (name === 'mortality') renderDeaths();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function getData(key) { return clone(appState[key] || []); }
+    function saveData(key, arr) { appState[key] = clone(arr); queueSave(); }
+    function formatMoney(n) { return 'BWP ' + Number(n).toLocaleString('en-BW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function getFlockById(flockId) { return getData('flocks').find(f => f.id === flockId); }
+    function getDeathsForFlockId(flockId) {
+      return getData('deaths').filter(d => d.flockId === flockId).reduce((sum, d) => sum + Number(d.count), 0);
+    }
+    function getWholeChickenSalesForFlockId(flockId) {
+      return getData('sales').reduce((sum, sale) => {
+        if (sale.flockId !== flockId) return sum;
+        const items = Array.isArray(sale.items) ? sale.items : [{ product: sale.product, count: sale.count, price: sale.price, total: sale.total }];
+        return sum + items.filter(item => item.product === 'Whole Chicken').reduce((s, item) => s + Number(item.count || 0), 0);
+      }, 0);
+    }
+    function getAliveForFlock(flock) {
+      return Math.max(0, Number(flock.count) - getDeathsForFlockId(flock.id) - getWholeChickenSalesForFlockId(flock.id));
+    }
+    function getFlockLabel(flock) {
+      return `${flock.id} • ${flock.date} • ${flock.supplier}`;
+    }
+    function getSaleItems(sale) {
+      if (Array.isArray(sale.items) && sale.items.length) return sale.items.map(item => ({
+        product: item.product || '',
+        count: Number(item.count || 0),
+        price: Number(item.price || 0),
+        total: Number(item.total || (Number(item.count || 0) * Number(item.price || 0)))
+      }));
+      if (sale.product) {
+        return [{ product: sale.product, count: Number(sale.count || 0), price: Number(sale.price || 0), total: Number(sale.total || 0) }];
+      }
+      return [];
+    }
+    function saleTotalFromItems(items) {
+      return items.reduce((sum, item) => sum + Number(item.total || 0), 0);
+    }
+    function saleItemsText(items) {
+      return items.map(item => `${item.product} (${item.count} @ ${formatMoney(item.price)})`).join('<br>');
+    }
+    function saleItemsTextInline(items) {
+      return items.map(item => `${item.product} (${item.count})`).join(', ');
+    }
+
+    function setPaymentType(type) {
+      paymentType = type;
+      const btnCash = document.getElementById('btnCash');
+      const btnCredit = document.getElementById('btnCredit');
+      const creditFields = document.getElementById('creditFields');
+      if (btnCash) btnCash.className = 'toggle-btn' + (type === 'cash' ? ' selected-cash' : '');
+      if (btnCredit) btnCredit.className = 'toggle-btn' + (type === 'credit' ? ' selected-credit' : '');
+      if (creditFields) creditFields.className = type === 'credit' ? 'visible' : '';
+    }
+
+    function createSaleItemRow(item = {}) {
+      const row = document.createElement('div');
+      row.className = 'sale-item-row';
+      row.innerHTML = `
+        <div class="form-group">
+          <label>Product</label>
+          <select class="sale-item-product">
+            <option value="">Select product</option>
+            <option value="Whole Chicken">🐔 Whole Chicken</option>
+            <option value="Gizzards">🫀 Gizzards</option>
+            <option value="Liver">🫁 Liver</option>
+            <option value="Feet">🦶 Feet</option>
+            <option value="Neck">🦴 Neck</option>
+            <option value="Intestines">🌀 Intestines</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Packs</label>
+          <input type="number" class="sale-item-count" min="1" placeholder="e.g. 10">
+        </div>
+        <div class="form-group">
+          <label>Price / Pack</label>
+          <input type="number" class="sale-item-price" min="0" placeholder="e.g. 15">
+          <div class="sale-item-total">Line Total: <span>${formatMoney(0)}</span></div>
+        </div>
+        <div>
+          <button type="button" class="btn-delete" onclick="removeSaleItemRow(this)">🗑</button>
+        </div>
+      `;
+      row.querySelector('.sale-item-product').value = item.product || '';
+      row.querySelector('.sale-item-count').value = item.count || '';
+      row.querySelector('.sale-item-price').value = item.price || '';
+      row.querySelectorAll('select,input').forEach(el => el.addEventListener('input', () => updateSaleItemRow(row)));
+      updateSaleItemRow(row);
+      return row;
+    }
+    function updateSaleItemRow(row) {
+      const count = Number(row.querySelector('.sale-item-count').value || 0);
+      const price = Number(row.querySelector('.sale-item-price').value || 0);
+      row.querySelector('.sale-item-total span').textContent = formatMoney(count * price);
+    }
+    function addSaleItemRow(item = {}) {
+      const container = document.getElementById('saleItemsContainer');
+      if (!container) return;
+      if (!container.classList.contains('sale-items-box')) container.classList.add('sale-items-box');
+      container.appendChild(createSaleItemRow(item));
+    }
+    function removeSaleItemRow(btn) {
+      const container = document.getElementById('saleItemsContainer');
+      if (!container) return;
+      const rows = container.querySelectorAll('.sale-item-row');
+      if (rows.length <= 1) {
+        showToast('⚠️ At least one item is required');
+        return;
+      }
+      btn.closest('.sale-item-row')?.remove();
+    }
+    function resetSaleItems() {
+      const container = document.getElementById('saleItemsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      addSaleItemRow();
+    }
+    function collectSaleItems() {
+      const rows = Array.from(document.querySelectorAll('#saleItemsContainer .sale-item-row'));
+      return rows.map(row => {
+        const product = row.querySelector('.sale-item-product').value;
+        const count = Number(row.querySelector('.sale-item-count').value || 0);
+        const price = Number(row.querySelector('.sale-item-price').value || 0);
+        return { product, count, price, total: Number((count * price).toFixed(2)) };
+      });
+    }
+
+    function saveFlock() {
+      const date = document.getElementById('flockDate').value;
+      const count = document.getElementById('flockCount').value;
+      const supplier = document.getElementById('flockSupplier').value.trim();
+      const cost = document.getElementById('flockCost').value;
+      if (!date || !count || !supplier || !cost) { showToast('⚠️ Please fill in all fields'); return; }
+
+      const flocks = getData('flocks');
+      const nextNumber = flocks.length + 1;
+      const flock = { id: makeBatchId(nextNumber), date, count: Number(count), supplier, cost: Number(cost), status: 'Active' };
+      flocks.push(flock);
+      saveData('flocks', flocks);
+
+      const expenses = getData('expenses');
+      expenses.push({ date, category: 'Flock Purchase', amount: Number(cost), desc: count + ' chicks from ' + supplier + ' (' + flock.id + ')', isFlockEntry: true, flockId: flock.id });
+      saveData('expenses', expenses);
+
+      document.getElementById('flockForm').reset();
+      showToast('✅ New flock batch saved!');
+      renderFlocks();
+      renderExpenses();
+      populateDeathFlockOptions();
+      populateSaleFlockOptions();
+      updateDashboard();
+    }
+
+    function populateDeathFlockOptions() {
+      const select = document.getElementById('deathFlock');
+      if (!select) return;
+      const flocks = getData('flocks');
+      const activeFlocks = flocks.filter(f => getAliveForFlock(f) > 0);
+      if (activeFlocks.length === 0) {
+        select.innerHTML = `<option value="">No active flock available</option>`;
+        document.getElementById('deathLoss').value = '';
+        return;
+      }
+      select.innerHTML = `<option value="">Select flock batch</option>` + activeFlocks.map(f => `<option value="${f.id}">${getFlockLabel(f)} (Alive: ${getAliveForFlock(f)})</option>`).join('');
+    }
+
+    function populateSaleFlockOptions() {
+      const select = document.getElementById('saleFlock');
+      if (!select) return;
+      const flocks = getData('flocks');
+      if (flocks.length === 0) {
+        select.innerHTML = `<option value="">No flock recorded yet</option>`;
+        return;
+      }
+      select.innerHTML = `<option value="">Select flock batch</option>` + flocks.map(f => `<option value="${f.id}">${getFlockLabel(f)} • Alive: ${getAliveForFlock(f)} • ${f.status}</option>`).join('');
+    }
+
+    function updateDeathLoss() {
+      const flockId = document.getElementById('deathFlock')?.value;
+      const deathCount = Number(document.getElementById('deathCount')?.value || 0);
+      const output = document.getElementById('deathLoss');
+      const flock = getFlockById(flockId);
+      if (!output || !flock || deathCount <= 0) {
+        if (output) output.value = '';
+        return;
+      }
+      const costPerChick = Number(flock.cost) / Number(flock.count || 1);
+      const loss = costPerChick * deathCount;
+      output.value = formatMoney(loss);
+    }
+
+    function renderFlocks() {
+      const flocks = getData('flocks');
+      const el = document.getElementById('flockList');
+      if (flocks.length === 0) { el.innerHTML = `<div class="empty-state"><span>🐣</span>No flocks recorded yet</div>`; return; }
+
+      const active = flocks.filter(f => getAliveForFlock(f) > 0 || f.status === 'Active');
+      const closed = flocks.filter(f => !(getAliveForFlock(f) > 0 || f.status === 'Active'));
+
+      function buildTable(rows, title) {
+        if (rows.length === 0) return `<div class="empty-state"><span>📁</span>No ${title.toLowerCase()} flocks</div>`;
+        let html = `<h3 style="margin-bottom:12px;color:#7a3b10">${title}</h3><table class="records-table"><tr><th>Batch</th><th>Date</th><th>Supplier</th><th>Bought</th><th>Deaths</th><th>Whole Sold</th><th>Alive</th><th>Status</th><th></th></tr>`;
+        rows.forEach(f => {
+          const deaths = getDeathsForFlockId(f.id);
+          const sold = getWholeChickenSalesForFlockId(f.id);
+          const alive = getAliveForFlock(f);
+          const status = alive > 0 ? 'Active' : 'Closed';
+          html += `<tr>
+            <td>${f.id}</td><td>${f.date}</td><td>${f.supplier}</td><td>${Number(f.count).toLocaleString()}</td><td>${deaths.toLocaleString()}</td><td>${sold.toLocaleString()}</td><td>${alive.toLocaleString()}</td><td><span class="badge ${alive > 0 ? 'badge-cash' : 'badge-paid'}">${status}</span></td>
+            <td><button class="btn-delete" onclick="deleteFlock('${f.id}')">🗑</button></td>
+          </tr>`;
+        });
+        return html + '</table>';
+      }
+
+      el.innerHTML = buildTable(active, 'Active Flocks') + '<div style="height:20px"></div>' + buildTable(closed, 'Closed Flocks');
+    }
+
+    function deleteFlock(flockId) {
+      if (!confirm('Delete this flock? It will also remove related death records, sales links and expenses.')) return;
+      const flocks = getData('flocks');
+      const flock = flocks.find(f => f.id === flockId);
+      if (!flock) return;
+      saveData('flocks', flocks.filter(f => f.id !== flockId));
+
+      const expenses = getData('expenses').filter(e => e.flockId !== flockId);
+      saveData('expenses', expenses);
+
+      const deaths = getData('deaths').filter(d => d.flockId !== flockId);
+      saveData('deaths', deaths);
+
+      const sales = getData('sales').map(s => s.flockId === flockId ? { ...s, flockId: '', flockDeleted: true } : s);
+      saveData('sales', sales);
+
+      showToast('🗑 Flock history removed');
+      renderFlocks();
+      renderDeaths();
+      renderExpenses();
+      renderSales();
+      populateDeathFlockOptions();
+      populateSaleFlockOptions();
+      updateDashboard();
+    }
+
+    function saveSale() {
+      const date = document.getElementById('saleDate').value;
+      const flockId = document.getElementById('saleFlock').value;
+      const buyer = document.getElementById('saleBuyer').value.trim();
+      if (!date || !buyer) { showToast('⚠️ Please fill in date and buyer name'); return; }
+
+      const dueDate = paymentType === 'credit' ? document.getElementById('saleDueDate').value : '';
+      const phone = paymentType === 'credit' ? document.getElementById('saleBuyerPhone').value.trim() : '';
+      const items = collectSaleItems();
+
+      if (!items.length || items.some(item => !item.product || item.count <= 0 || item.price < 0)) {
+        showToast('⚠️ Please complete all sale item fields');
+        return;
+      }
+
+      const wholeChickenQty = items.filter(item => item.product === 'Whole Chicken').reduce((sum, item) => sum + Number(item.count || 0), 0);
+
+      if (wholeChickenQty > 0) {
+        if (!flockId) { showToast('⚠️ Select a flock batch for whole chicken sales'); return; }
+        const flock = getFlockById(flockId);
+        if (flock && wholeChickenQty > getAliveForFlock(flock)) {
+          showToast('⚠️ Not enough live chickens in that batch');
+          return;
+        }
+      }
+
+      const total = Number(saleTotalFromItems(items).toFixed(2));
+      const primary = items[0];
+      const sales = getData('sales');
+      sales.push({
+        date,
+        flockId,
+        buyer,
+        phone,
+        paymentType,
+        dueDate,
+        paid: false,
+        total,
+        product: primary.product,
+        count: primary.count,
+        price: primary.price,
+        items
+      });
+      saveData('sales', sales);
+
+      document.getElementById('salesForm').reset();
+      resetSaleItems();
+      setPaymentType('cash');
+      populateSaleFlockOptions();
+      showToast('✅ Sale saved!');
+      renderSales();
+      renderFlocks();
+      updateDashboard();
+    }
+
+    function renderSales() {
+      const sales = getData('sales');
+      const el = document.getElementById('salesList');
+      if (sales.length === 0) { el.innerHTML = `<div class="empty-state"><span>💰</span>No sales recorded yet</div>`; return; }
+      let html = `<table class="records-table"><tr><th>Date</th><th>Batch</th><th>Items</th><th>Buyer</th><th>Total</th><th>Type</th><th></th></tr>`;
+      sales.forEach((s, i) => {
+        const badge = s.paymentType === 'credit'
+          ? (s.paid ? `<span class="badge badge-paid">Paid</span>` : `<span class="badge badge-credit">Credit</span>`)
+          : `<span class="badge badge-cash">Cash</span>`;
+        const flock = s.flockId ? getFlockById(s.flockId) : null;
+        const batchText = flock ? flock.id : (s.flockDeleted ? 'Deleted batch' : '—');
+        const items = getSaleItems(s);
+        html += `<tr>
+          <td>${s.date}</td><td>${batchText}</td><td class="sale-summary-line">${saleItemsText(items)}</td><td>${s.buyer}</td>
+          <td>${formatMoney(s.total)}</td><td>${badge}</td>
+          <td><button class="btn-delete" onclick="deleteRecord('sales',${i},renderSales)">🗑</button></td>
+        </tr>`;
+      });
+      el.innerHTML = html + '</table>';
+    }
+
+    function renderCredit() {
+      const sales = getData('sales');
+      const creditSales = sales.filter(s => s.paymentType === 'credit');
+      const outstanding = creditSales.filter(s => !s.paid);
+      const paid = creditSales.filter(s => s.paid);
+
+      const outEl = document.getElementById('creditOutstanding');
+      if (outstanding.length === 0) {
+        outEl.innerHTML = `<div class="empty-state"><span>🎉</span>No outstanding credit</div>`;
+      } else {
+        let html = `<table class="records-table"><tr><th>Date</th><th>Items</th><th>Buyer</th><th>Phone</th><th>Amount</th><th>Due Date</th><th></th></tr>`;
+        outstanding.forEach(s => {
+          const idx = sales.indexOf(s);
+          html += `<tr>
+            <td>${s.date}</td><td class="sale-summary-line">${saleItemsText(getSaleItems(s))}</td><td>${s.buyer}</td><td>${s.phone || '—'}</td>
+            <td>${formatMoney(s.total)}</td><td>${s.dueDate || '—'}</td>
+            <td><button class="btn-paid" onclick="markPaid(${idx})">Mark Paid</button></td>
+          </tr>`;
+        });
+        outEl.innerHTML = html + '</table>';
+      }
+
+      const paidEl = document.getElementById('creditPaid');
+      if (paid.length === 0) {
+        paidEl.innerHTML = `<div class="empty-state"><span>📋</span>No paid credit sales yet</div>`;
+      } else {
+        let html = `<table class="records-table"><tr><th>Date</th><th>Items</th><th>Buyer</th><th>Amount</th><th>Status</th></tr>`;
+        paid.forEach(s => {
+          html += `<tr><td>${s.date}</td><td class="sale-summary-line">${saleItemsText(getSaleItems(s))}</td><td>${s.buyer}</td><td>${formatMoney(s.total)}</td>
+          <td><span class="badge badge-paid">✅ Paid</span></td></tr>`;
+        });
+        paidEl.innerHTML = html + '</table>';
+      }
+    }
+
+    function markPaid(index) {
+      const sales = getData('sales');
+      sales[index].paid = true;
+      saveData('sales', sales);
+      showToast('✅ Marked as paid!');
+      renderCredit();
+      renderSales();
+      updateDashboard();
+    }
+
+    function saveDeath() {
+      const date = document.getElementById('deathDate').value;
+      const flockId = document.getElementById('deathFlock').value;
+      const count = Number(document.getElementById('deathCount').value || 0);
+      const notes = document.getElementById('deathNotes').value.trim();
+
+      if (!date || !flockId || count <= 0) { showToast('⚠️ Please fill in all required fields'); return; }
+      const flock = getFlockById(flockId);
+      if (!flock) { showToast('⚠️ Selected flock was not found'); return; }
+
+      const remaining = getAliveForFlock(flock);
+      if (count > remaining) { showToast('⚠️ Death count cannot be more than live chickens in that flock'); return; }
+
+      const costPerChick = Number(flock.cost) / Number(flock.count);
+      const lossAmount = Number((costPerChick * count).toFixed(2));
+
+      const deaths = getData('deaths');
+      deaths.push({
+        date,
+        flockId,
+        flockDate: flock.date,
+        supplier: flock.supplier,
+        count,
+        costPerChick: Number(costPerChick.toFixed(2)),
+        lossAmount,
+        notes
+      });
+      saveData('deaths', deaths);
+
+      const expenses = getData('expenses');
+      expenses.push({
+        date,
+        category: 'Chicken Death Loss',
+        amount: lossAmount,
+        desc: `${count} chicken(s) lost from ${flock.supplier} batch (${flock.id})`,
+        isFlockEntry: false,
+        isDeathEntry: true,
+        flockId,
+        deathKey: `${date}|${flockId}|${count}|${lossAmount}|${notes}`
+      });
+      saveData('expenses', expenses);
+
+      document.getElementById('deathForm').reset();
+      document.getElementById('deathLoss').value = '';
+      showToast('☠️ Death recorded and loss added to expenses');
+      renderDeaths();
+      renderFlocks();
+      renderExpenses();
+      populateDeathFlockOptions();
+      populateSaleFlockOptions();
+      updateDashboard();
+    }
+
+    function renderDeaths() {
+      populateDeathFlockOptions();
+      const deaths = getData('deaths');
+      const el = document.getElementById('deathList');
+      if (!el) return;
+      if (deaths.length === 0) { el.innerHTML = `<div class="empty-state"><span>☠️</span>No chicken deaths recorded yet</div>`; return; }
+      let html = `<table class="records-table"><tr><th>Date</th><th>Flock</th><th>Dead</th><th>Cost/Chicken</th><th>Loss</th><th>Notes</th><th></th></tr>`;
+      deaths.forEach((d, i) => {
+        html += `<tr>
+          <td>${d.date}</td><td>${d.flockDate} • ${d.supplier}</td><td>${d.count}</td><td>${formatMoney(d.costPerChick)}</td>
+          <td>${formatMoney(d.lossAmount)}</td><td>${d.notes || '—'}</td>
+          <td><button class="btn-delete" onclick="deleteDeath(${i})">🗑</button></td>
+        </tr>`;
+      });
+      el.innerHTML = html + '</table>';
+    }
+
+    function deleteDeath(index) {
+      if (!confirm('Delete this death record? It will also be removed from expenses.')) return;
+      const deaths = getData('deaths');
+      const death = deaths[index];
+      deaths.splice(index, 1);
+      saveData('deaths', deaths);
+
+      const expenses = getData('expenses');
+      const expIdx = expenses.findIndex(e => e.isDeathEntry && e.date === death.date && Number(e.amount) === Number(death.lossAmount) && (e.desc || '').includes(death.supplier));
+      if (expIdx !== -1) expenses.splice(expIdx, 1);
+      saveData('expenses', expenses);
+
+      showToast('🗑 Death record deleted');
+      renderDeaths();
+      renderFlocks();
+      renderExpenses();
+      populateDeathFlockOptions();
+      updateDashboard();
+    }
+
+    function saveExpense() {
+      const date = document.getElementById('expenseDate').value;
+      const category = document.getElementById('expenseCategory').value;
+      const amount = document.getElementById('expenseAmount').value;
+      const desc = document.getElementById('expenseDesc').value.trim();
+      if (!date || !category || !amount) { showToast('⚠️ Please fill in required fields'); return; }
+      const expenses = getData('expenses');
+      expenses.push({ date, category, amount: Number(amount), desc, isFlockEntry: false });
+      saveData('expenses', expenses);
+      document.getElementById('expensesForm').reset();
+      showToast('✅ Expense saved!');
+      renderExpenses();
+      updateDashboard();
+    }
+
+    function renderExpenses() {
+      const expenses = getData('expenses');
+      const el = document.getElementById('expenseList');
+      if (expenses.length === 0) { el.innerHTML = `<div class="empty-state"><span>📦</span>No expenses recorded yet</div>`; return; }
+      let html = `<table class="records-table"><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr>`;
+      expenses.forEach((e, i) => {
+        const badge = e.isFlockEntry ? `<span class="badge badge-flock">Flock</span> ` : (e.isDeathEntry ? `<span class="badge badge-death">Death</span> ` : '');
+        const delBtn = e.isFlockEntry
+          ? `<span style="font-size:11px;color:#a07050">Delete from Flocks</span>`
+          : (e.isDeathEntry
+              ? `<span style="font-size:11px;color:#a07050">Delete from Deaths</span>`
+              : `<button class="btn-delete" onclick="deleteRecord('expenses',${i},renderExpenses)">🗑</button>`);
+        html += `<tr>
+          <td>${e.date}</td><td>${badge}${e.category}</td><td>${e.desc || '—'}</td>
+          <td>${formatMoney(e.amount)}</td><td>${delBtn}</td>
+        </tr>`;
+      });
+      el.innerHTML = html + '</table>';
+    }
+
+    function deleteRecord(key, index, renderFn) {
+      if (!confirm('Delete this record?')) return;
+      const arr = getData(key);
+      arr.splice(index, 1);
+      saveData(key, arr);
+      renderFn();
+      updateDashboard();
+      showToast('🗑 Record deleted');
+    }
+
+    function updateDashboard() {
+      const sales = getData('sales');
+      const expenses = getData('expenses');
+      const flocks = getData('flocks');
+      const deaths = getData('deaths');
+
+      const cashSales = sales.filter(s => s.paymentType === 'cash');
+      const paidCredit = sales.filter(s => s.paymentType === 'credit' && s.paid);
+      const unpaidCredit = sales.filter(s => s.paymentType === 'credit' && !s.paid);
+      const totalRevenue = [...cashSales, ...paidCredit].reduce((sum, s) => sum + s.total, 0);
+      const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+      const profit = totalRevenue - totalExpenses;
+      const totalChicks = flocks.reduce((sum, f) => sum + getAliveForFlock(f), 0);
+      const totalDeaths = deaths.reduce((sum, d) => sum + Number(d.count), 0);
+      const totalDeathLoss = deaths.reduce((sum, d) => sum + Number(d.lossAmount), 0);
+      const outstandingAmt = unpaidCredit.reduce((sum, s) => sum + s.total, 0);
+      const paidCreditAmt = paidCredit.reduce((sum, s) => sum + s.total, 0);
+
+      document.getElementById('statRevenue').textContent = formatMoney(totalRevenue);
+      document.getElementById('statSalesCount').textContent = sales.length + ' sales recorded';
+      document.getElementById('statExpenses').textContent = formatMoney(totalExpenses);
+      document.getElementById('statChicks').textContent = totalChicks.toLocaleString();
+      document.getElementById('statFlocksCount').textContent = flocks.filter(f => getAliveForFlock(f) > 0).length + ' active / ' + flocks.length + ' total batches';
+      document.getElementById('statDeaths').textContent = totalDeaths.toLocaleString();
+      document.getElementById('statDeathLoss').textContent = 'Loss: ' + formatMoney(totalDeathLoss);
+      document.getElementById('statCredit').textContent = formatMoney(outstandingAmt);
+      document.getElementById('statCreditCount').textContent = unpaidCredit.length + ' unpaid credit sales';
+      document.getElementById('statCreditPaid').textContent = formatMoney(paidCreditAmt);
+      document.getElementById('statCreditPaidCount').textContent = paidCredit.length + ' paid credit sales';
+
+      const profitEl = document.getElementById('statProfit');
+      profitEl.textContent = formatMoney(profit);
+      profitEl.className = 'stat-value ' + (profit >= 0 ? 'profit-positive' : 'profit-negative');
+      document.getElementById('statProfitNote').textContent = profit >= 0 ? '🟢 Profitable' : '🔴 Running at a loss';
+
+      const productTotals = {};
+      sales.forEach(s => {
+        const items = Array.isArray(s.items) ? s.items : [{ product: s.product, total: s.total }];
+        items.forEach(item => { productTotals[item.product] = (productTotals[item.product] || 0) + Number(item.total || 0); });
+      });
+      const prodEl = document.getElementById('productBreakdown');
+      if (Object.keys(productTotals).length === 0) {
+        prodEl.innerHTML = `<div class="empty-state"><span>🐔</span>No sales data yet</div>`;
+      } else {
+        let html = `<table class="records-table"><tr><th>Product</th><th>Total Revenue</th></tr>`;
+        for (const [prod, amt] of Object.entries(productTotals)) {
+          html += `<tr><td>${prod}</td><td>${formatMoney(amt)}</td></tr>`;
+        }
+        prodEl.innerHTML = html + '</table>';
+      }
+
+      const breakdown = {};
+      expenses.forEach(e => { breakdown[e.category] = (breakdown[e.category] || 0) + e.amount; });
+      const breakdownEl = document.getElementById('expenseBreakdown');
+      if (Object.keys(breakdown).length === 0) {
+        breakdownEl.innerHTML = `<div class="empty-state"><span>📊</span>No expense data yet</div>`;
+      } else {
+        let html = `<table class="records-table"><tr><th>Category</th><th>Total</th></tr>`;
+        for (const [cat, amt] of Object.entries(breakdown)) {
+          html += `<tr><td>${cat}</td><td>${formatMoney(amt)}</td></tr>`;
+        }
+        breakdownEl.innerHTML = html + '</table>';
+      }
+
+      const recentEl = document.getElementById('recentSales');
+      if (sales.length === 0) {
+        recentEl.innerHTML = `<div class="empty-state"><span>💰</span>No sales yet</div>`;
+      } else {
+        const recent = [...sales].reverse().slice(0, 5);
+        let html = `<table class="records-table"><tr><th>Date</th><th>Batch</th><th>Items</th><th>Buyer</th><th>Total</th><th>Type</th></tr>`;
+        recent.forEach(s => {
+          const badge = s.paymentType === 'credit'
+            ? (s.paid ? `<span class="badge badge-paid">Paid</span>` : `<span class="badge badge-credit">Credit</span>`)
+            : `<span class="badge badge-cash">Cash</span>`;
+          const flock = s.flockId ? getFlockById(s.flockId) : null;
+          html += `<tr><td>${s.date}</td><td>${flock ? flock.id : '—'}</td><td class="sale-summary-line">${saleItemsTextInline(getSaleItems(s))}</td><td>${s.buyer}</td><td>${formatMoney(s.total)}</td><td>${badge}</td></tr>`;
+        });
+        recentEl.innerHTML = html + '</table>';
+      }
+    }
+
+    function downloadBackup() {
+      const payload = JSON.stringify(appState, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      a.href = url;
+      a.download = `dikoko-backup-${stamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✅ Backup downloaded');
+    }
+
+    function triggerRestore() {
+      document.getElementById('restoreFile')?.click();
+    }
+
+    async function restoreBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        appState = normaliseState(parsed);
+        migrateData();
+        renderAll();
+        await persistStateNow();
+        showToast('✅ Backup restored');
+      } catch (error) {
+        console.error(error);
+        showToast('⚠️ That backup file is not valid');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function renderAll() {
+      renderFlocks();
+      renderSales();
+      renderExpenses();
+      renderDeaths();
+      renderCredit();
+      populateDeathFlockOptions();
+      populateSaleFlockOptions();
+      updateDashboard();
+    }
+
+    async function initApp() {
+      try {
+        await loadRemoteState();
+      } catch (error) {
+        console.error(error);
+        appState = structuredClone(DEFAULT_STATE);
+        setSyncStatus('offline', 'No server storage yet');
+        showToast('ℹ️ Starting with a fresh tracker');
+      }
+      migrateData();
+      renderAll();
+      document.getElementById('deathFlock')?.addEventListener('change', updateDeathLoss);
+      document.getElementById('deathCount')?.addEventListener('input', updateDeathLoss);
+      resetSaleItems();
+      setPaymentType('cash');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
